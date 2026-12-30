@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Velvet Roastery — Digital Menu</title>
+<meta name="description" content="Premium digital QR menu for The Velvet Roastery">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --charcoal: #121212;
+    --surface: #1a1a1a;
+    --border: #262626;
+    --burnt-orange: #b3451a;
+    --gold: #c9a227;
+    --text: #f5f5f5;
+    --text-secondary: #a1a1a1;
+    --radius: 12px;
+
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+
+    --max-width: 800px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { color: var(--burnt-orange); }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding: 5rem 1rem 3.5rem;
+    text-align: center;
+    background: linear-gradient(180deg, var(--charcoal) 0%, var(--black) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cafe-name {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+  }
+
+  .scan-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    border: 1px solid var(--gold);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+  }
+
+  /* Category navigation */
+  .category-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(10, 10, 10, 0.92);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    padding: 0.75rem 1rem;
+  }
+
+  .category-list {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    list-style: none;
+    justify-content: center;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .category-list::-webkit-scrollbar { display: none; }
+
+  .category-item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .category-btn {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .category-btn:hover {
+    border-color: var(--gold);
+    color: var(--text);
+  }
+
+  .category-btn.active {
+    background: var(--burnt-orange);
+    border-color: var(--burnt-orange);
+    color: #fff;
+  }
+
+  /* Menu Grid — Two in a row */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    max-width: var(--max-width);
+    margin: 2rem auto 4rem;
+    padding: 0 1rem;
+  }
+
+  @media (max-width: 480px) {
+    .menu-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  }
+
+  /* Menu Card: Photo -> Name -> Price -> Allergen -> Description */
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .menu-card:hover {
+    border-color: var(--burnt-orange);
+    transform: translateY(-2px);
+  }
+
+  .card-image {
+    width: 100%;
+    height: 150px;
+    background: var(--charcoal);
+    overflow: hidden;
+  }
+
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-content {
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+  }
+
+  .card-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .card-price {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--burnt-orange);
+  }
+
+  .card-allergen {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    background: rgba(201, 162, 39, 0.08);
+    border: 1px solid rgba(201, 162, 39, 0.2);
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .card-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    margin-top: 0.15rem;
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Footer */
+  footer {
+    background: var(--charcoal);
+    border-top: 1px solid var(--border);
+    padding: 3rem 1rem 2rem;
+    text-align: center;
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 300;
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-bottom {
+    font-size: 0.7rem;
+    color: #555;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  [data-category].hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<a class="visually-hidden" href="#menu">Skip to menu</a>
+
+<header class="hero">
+  <div class="container">
+    <h1 class="cafe-name">The Velvet Roastery</h1>
+    <p class="tagline">A quiet corner for excellent coffee and seasonal fare.</p>
+    <span class="scan-hint">☰ Digital QR Menu</span>
+  </div>
+</header>
+
+<nav class="category-bar" aria-label="Menu categories">
+  <ul class="category-list">
+    <li><button class="category-btn active" data-category="all">All</button></li>
+    <li><button class="category-btn" data-category="coffee">Coffee</button></li>
+    <li><button class="category-btn" data-category="beverages">Beverages</button></li>
+    <li><button class="category-btn" data-category="snacks">Snacks</button></li>
+    <li><button class="category-btn" data-category="desserts">Desserts</button></li>
+    <li><button class="category-btn" data-category="main-course">Main Course</button></li>
+  </ul>
+</nav>
+
+<main class="menu-grid" id="menu">
+  <!-- Coffee 1 -->
+  <article class="menu-card" data-category="coffee">
+    <div class="card-image">
+      <img src="https://images.pexels.com/photos/6747870/pexels-photo-6747870.jpeg" alt="Cappuccino" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Cappuccino</h3>
+      <div class="card-price">₹280</div>
+      <span class="card-allergen">Contains dairy</span>
+      <p class="card-desc">Espresso with steamed milk and a velvet layer of foam.</p>
+    </div>
+  </article>
+
+  <!-- Coffee 2 -->
+  <article class="menu-card" data-category="coffee">
+    <div class="card-image">
+      <img src="https://www.sharmispassions.com/wp-content/uploads/2012/07/espresso-coffee-recipe022.jpg" alt="Espresso" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Espresso</h3>
+      <div class="card-price">₹180</div>
+      <span class="card-allergen">Contains caffeine</span>
+      <p class="card-desc">Single-origin shot, bold and bright with a clean finish.</p>
+    </div>
+  </article>
+
+  <!-- Beverages 1 -->
+  <article class="menu-card" data-category="beverages">
+    <div class="card-image">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSa7N8zGm4DsnsAcjuh8l8kiOE9cMSArq_cbhWHVqMEWw&s=10" alt="Fresh Orange Juice" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Fresh Orange Juice</h3>
+      <div class="card-price">₹220</div>
+      <span class="card-allergen">Vegan · Gluten-free</span>
+      <p class="card-desc">Cold-pressed Valencia oranges, served chilled.</p>
+    </div>
+  </article>
+
+  <!-- Beverages 2 -->
+  <article class="menu-card" data-category="beverages">
+    <div class="card-image">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHPxtTM_whu7JvFGnsxpfFTw2CgLnRa4HUeRGMK2pAZA&s=10" alt="Masala Chai" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Masala Chai</h3>
+      <div class="card-price">₹150</div>
+      <span class="card-allergen">Contains dairy</span>
+      <p class="card-desc">Spiced Indian tea brewed with fresh cardamom and ginger.</p>
+    </div>
+  </article>
+
+  <!-- Snacks 1 -->
+  <article class="menu-card" data-category="snacks">
+    <div class="card-image">
+      <img src="images.jpeg" alt="Truffle Popcorn" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Truffle Popcorn</h3>
+      <div class="card-price">₹250</div>
+      <span class="card-allergen">Contains dairy</span>
+      <p class="card-desc">Freshly popped corn tossed with parmesan and truffle oil.</p>
+    </div>
+  </article>
+
+  <!-- Snacks 2 -->
+  <article class="menu-card" data-category="snacks">
+    <div class="card-image">
+      <img src="https://www.culinarycartel.com/wp-content/uploads/Spicy-Marinated-Olives-scaled.jpg" alt="Marinated Olives" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Marinated Olives</h3>
+      <div class="card-price">₹280</div>
+      <span class="card-allergen">Vegan · Gluten-free</span>
+      <p class="card-desc">Mixed olives infused with rosemary, garlic, and citrus zest.</p>
+    </div>
+  </article>
+
+  <!-- Desserts 1 -->
+  <article class="menu-card" data-category="desserts">
+    <div class="card-image">
+      <img src="https://assets.epicurious.com/photos/573b18a17c662ad74a43a64d/1:1/w_2560%2Cc_limit/243610_hires.jpg" alt="Dark Chocolate Tart" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Dark Chocolate Tart</h3>
+      <div class="card-price">₹350</div>
+      <span class="card-allergen">Contains dairy · Nuts</span>
+      <p class="card-desc">70% dark chocolate ganache with sea-salt caramel.</p>
+    </div>
+  </article>
+
+  <!-- Desserts 2 -->
+  <article class="menu-card" data-category="desserts">
+    <div class="card-image">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3kVh1xSpCa6_OGYseJ17FbzveuBb1Vubp7O90wTVW5IETRybg8awcgyKd&s=10" alt="Lemon Curd Tart" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Lemon Curd Tart</h3>
+      <div class="card-price">₹320</div>
+      <span class="card-allergen">Contains dairy · Gluten</span>
+      <p class="card-desc">Tart lemon curd with toasted meringue and fresh berries.</p>
+    </div>
+  </article>
+
+  <!-- Main Course 1 -->
+  <article class="menu-card" data-category="main-course">
+    <div class="card-image">
+      <img src="https://www.tasteofhome.com/wp-content/uploads/2026/04/Classic-Avocado-Toast_EXPS_TOHcom_188526_MD_P2_03_31_5b.jpg" alt="Avocado Toast" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Avocado Toast</h3>
+      <div class="card-price">₹350</div>
+      <span class="card-allergen">Contains gluten · Dairy</span>
+      <p class="card-desc">Sourdough, smashed avocado, poached egg, and chili flakes.</p>
+    </div>
+  </article>
+
+  <!-- Main Course 2 -->
+  <article class="menu-card" data-category="main-course">
+    <div class="card-image">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyqltQvSw-2_CQ4rZ48VjEkkJ5BvCH-AfmHnbicqrkCSmx5Eblx7NhwJQg&s=10" alt="Mediterranean Bowl" loading="lazy">
+    </div>
+    <div class="card-content">
+      <h3 class="card-name">Mediterranean Bowl</h3>
+      <div class="card-price">₹450</div>
+      <span class="card-allergen">Vegan · Gluten-free</span>
+      <p class="card-desc">Quinoa, roasted vegetables, hummus, and tahini dressing.</p>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-brand">The Velvet Roastery</div>
+    <p class="footer-text">123 Example Street, City &bull; +91 555 000 0000</p>
+    <div class="footer-bottom">
+      &copy; 2026 The Velvet Roastery. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.category-btn');
+  const cards = document.querySelectorAll('.menu-card');
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      button.classList.add('active');
+
+      const category = button.getAttribute('data-category');
+
+      cards.forEach(card => {
+        const match = category === 'all' || card.getAttribute('data-category') === category;
+        if (match) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
